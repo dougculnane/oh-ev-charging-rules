@@ -339,6 +339,47 @@ class TestCharger {
 	}
 	
 	@Test
+	void testMaxGridDrawLimitsChargePower() {
+		Charger charger = getTestCharger(2);
+		// Rules mode with an active TIMER window (now to +2h).
+		charger.handleMode("FAST");
+		charger.enableRule(RULE_NAME.TIMER.toString());
+		charger.handleMode("RULES");
+		Calendar cal = Calendar.getInstance();
+		charger.getTimerStartItem().sendCommand(String.format("%02d:00", cal.get(Calendar.HOUR_OF_DAY)));
+		cal.add(Calendar.HOUR_OF_DAY, 2);
+		charger.getTimerFinishItem().sendCommand(String.format("%02d:00", cal.get(Calendar.HOUR_OF_DAY)));
+		// No max grid draw set - full power.
+		charger.handlePolling();
+		assertFast(charger);
+		assertEquals(RULE_NAME.TIMER, charger.getActiveRule());
+		// Limit below 3 phase minimum (5760W) but above 1 phase minimum (1440W).
+		charger.getMaxGridPowerItem().sendCommand(3000);
+		charger.handlePolling();
+		assertTrue(charger.isOn());
+		assertEquals(1, charger.getPhases());
+		assertEquals(12, charger.getAmps()); // 3000/240
+		assertEquals(3000 >= charger.getAmps() * charger.getPhases() * 240, true);
+		// Limit below 1 phase minimum (1440W) - charger must switch off.
+		charger.getMaxGridPowerItem().sendCommand(1000);
+		charger.handlePolling();
+		assertOff(charger);
+		// Limit above 3 phase minimum.
+		charger.getMaxGridPowerItem().sendCommand(8000);
+		charger.handlePolling();
+		assertTrue(charger.isOn());
+		assertEquals(3, charger.getPhases());
+		assertEquals(11, charger.getAmps()); // 8000/720
+		// Exported power offsets the grid draw.
+		charger.getExportPowerItem().sendCommand(2000);
+		charger.getMaxGridPowerItem().sendCommand(1000);
+		charger.handlePolling();
+		assertTrue(charger.isOn());
+		assertEquals(1, charger.getPhases());
+		assertEquals(12, charger.getAmps()); // (1000+2000)/240
+	}
+	
+	@Test
 	void test1PhaseOnlyExport() {
 		Charger charger = getTestCharger(1);
 		charger.enableRule(RULE_NAME.USE_EXPORT.toString());
@@ -372,6 +413,7 @@ class TestCharger {
 		final JRuleNumberItem gridPower = new MockJRuleNumberItem("evcr_export_power");
 		final JRuleNumberItem gridPowerPrice = new MockJRuleNumberItem("evcr_grid_power_price");
 		final JRuleNumberItem cheapPowerPrice = new MockJRuleNumberItem("evcr_cheap_power_price");
+		final JRuleNumberItem gridMaxPower = new MockJRuleNumberItem("evcr_grid_max_power");
 		final JRuleSwitchItem mainSwitch = new MockSwitchItem("evcr_charger_" + number + "_switch");
 		final JRuleNumberItem amps = new MockJRuleNumberItem("evcr_charger_" + number + "_amps");
 		final JRuleNumberItem phases = new MockJRuleNumberItem("evcr_charger_" + number + "_phases");
@@ -392,6 +434,7 @@ class TestCharger {
 		Mockito.when(mock.getNumberItem(gridPower.getName())).thenReturn(gridPower);
 		Mockito.when(mock.getNumberItem(gridPowerPrice.getName())).thenReturn(gridPowerPrice);
 		Mockito.when(mock.getNumberItem(cheapPowerPrice.getName())).thenReturn(cheapPowerPrice);
+		Mockito.when(mock.getNumberItem(gridMaxPower.getName())).thenReturn(gridMaxPower);
 		Mockito.when(mock.getSwitchItem(mainSwitch.getName())).thenReturn(mainSwitch);
 		Mockito.when(mock.getNumberItem(amps.getName())).thenReturn(amps);
 		Mockito.when(mock.getNumberItem(phases.getName())).thenReturn(phases);
