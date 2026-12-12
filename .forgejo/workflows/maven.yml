@@ -14,13 +14,9 @@ on:
 
 jobs:
   build:
-    runs-on: self-hosted
+    runs-on: builder 
 
     steps:
-    - name: Install JDK and Maven
-      run: |
-        apt-get update
-        apt-get install -y --no-install-recommends default-jdk maven
 
     - name: Show toolchain
       run: |
