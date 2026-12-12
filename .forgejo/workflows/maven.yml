@@ -22,8 +22,8 @@ jobs:
         apt-get update
         apt-get install -y --no-install-recommends default-jdk maven
 
-    - name: check out
-      run: git checkout -f $FORGEJO_HEAD_SHA
+    - name: Check out the repository
+      uses: actions/checkout@v7
 
     - name: Show toolchain
       run: |
