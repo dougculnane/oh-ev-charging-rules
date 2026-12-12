@@ -17,6 +17,10 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+    - name: Install JDK and Maven
+      run: |
+        apt-get update
+        apt-get install -y --no-install-recommends default-jdk maven
 
     - name: Show toolchain
       run: |
