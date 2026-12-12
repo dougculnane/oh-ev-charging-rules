@@ -114,7 +114,7 @@ slots:
                           actionCommandAlt: OFF
                           actionItem: ="evcr_charger_"+props.chargerNumber+"_TIMER_1phase_switch"
                           item: ="evcr_charger_"+props.chargerNumber+"_TIMER_1phase_switch"
-                          title: Timer power with 1 phase only                      
+                          title: Timer power with 1 phase only
                       - component: oh-input-item
                         config:
                           inputmode: text
@@ -242,12 +242,8 @@ slots:
                           title: Exported power
           - component: oh-list-item
             config:
-              icon: =((items["evcr_grid_max_power"].state !== "NULL" && items["evcr_grid_max_power"].state
-                !== '-')? "f7:checkmark_alt_circle":"f7:circle"
-              title: ="Max grid
-                draw"+(((items["evcr_grid_max_power"].state !== "NULL" && items["evcr_grid_max_power"].state
-                !== '-')? " (" + (items["evcr_grid_max_power"].state)
-                + " W)":"")
+              icon: =(items["evcr_grid_max_power"].state !== "NULL" && items["evcr_grid_max_power"].state !== '-')? "f7:checkmark_alt_circle":"f7:circle"
+              title: ="Max grid draw"+( (items["evcr_grid_max_power"].state !== "NULL" && items["evcr_grid_max_power"].state !== '-')? " (" + (items["evcr_grid_max_power"].state) + " W)":"")
             slots:
               accordion:
                 - component: oh-list-card
