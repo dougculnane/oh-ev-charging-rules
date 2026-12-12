@@ -41,6 +41,11 @@ Tested implementations of Chargers and PRs are welcome.
 
 ## Release Notes
 
+### Version 1.1.5
+
+ * Max Grid Draw item.
+ * Fix overnigt timer charging.
+
 ### Version 1.1.4
 
  * One phase limit switch on timer rule.  

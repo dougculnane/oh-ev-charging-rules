@@ -482,6 +482,8 @@ public abstract class Charger {
 		}
 	}
 
+	private boolean defaultingMode = false;
+
 	public MODE_VALUE getMode() {
 		JRuleStringItem modeItem = getModeItem();
 		if (modeItem != null && modeItem.getState() != null) {
@@ -490,8 +492,17 @@ public abstract class Charger {
 			} catch (IllegalArgumentException e) {
 			}
 		}
-		// Default to FAST mode
-		handleMode(MODE_VALUE.FAST.toString());
+		// Default to FAST mode. Guard against reentrancy: handleMode("FAST") ->
+		// activateFastCharging() -> getMode() would otherwise recurse infinitely
+		// when the mode item state never updates synchronously.
+		if (!defaultingMode) {
+			defaultingMode = true;
+			try {
+				handleMode(MODE_VALUE.FAST.toString());
+			} finally {
+				defaultingMode = false;
+			}
+		}
 		return MODE_VALUE.FAST;
 	}
 
