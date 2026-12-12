@@ -328,7 +328,7 @@ public abstract class Charger {
 		return null;
 	}
 
-	private double getExportPower() {
+	protected double getExportPower() {
 		JRuleNumberItem item = getExportPowerItem();
 		if (item != null && item.getState() != null) {
 			return item.getStateAsDecimal().doubleValue();
@@ -336,6 +336,21 @@ public abstract class Charger {
 		return 0;
 	}
 
+	/**
+	 * @return the maximum grid power draw in watts, or null if not set.
+	 */
+	protected Double getMaxGridPower() {
+		JRuleNumberItem item = getMaxGridPowerItem();
+		if (item != null && item.getState() != null) {
+			return item.getStateAsDecimal().doubleValue();
+		}
+		return null;
+	}
+	
+	protected JRuleNumberItem getMaxGridPowerItem() {
+		return openHabEnvironment.getNumberItem("evcr_grid_max_power");
+	}
+	
 	private double getGridPowerPrice() {
 		JRuleNumberItem item = getGridPowerPriceItem();
 		if (item != null && item.getState() != null) {

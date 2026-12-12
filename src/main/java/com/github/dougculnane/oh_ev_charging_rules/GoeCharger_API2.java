@@ -3,6 +3,7 @@ package com.github.dougculnane.oh_ev_charging_rules;
 import org.openhab.automation.jrule.items.JRuleNumberItem;
 import org.openhab.automation.jrule.rules.user.OpenHabEnvironment;
 
+import com.github.dougculnane.oh_ev_charging_rules.Charger.MODE_VALUE;
 import com.github.dougculnane.oh_ev_charging_rules.Charger.RULE_NAME;
 
 /**
@@ -27,6 +28,25 @@ public class GoeCharger_API2 extends Charger {
 	    if (RULE_NAME.TIMER.equals(getActiveRule()) && isTimer1PhaseOnly()) {
 	        phases = 1;
 	    }
+		// Limit charging power so the grid draw stays under the configured maximum.
+		Double maxGridPower = getMaxGridPower();
+		if (maxGridPower != null && getMode() == MODE_VALUE.RULES) {
+			// Exported power offsets the grid draw.
+			double allowedPower = maxGridPower + getExportPower();
+			if (allowedPower <= getMinimPhase1Power()) {
+				return switchOff();
+			}
+			if (phases == 3 && allowedPower <= getMinimPhase3Power()) {
+				phases = 1;
+			}
+			int amps;
+			if (phases == 3) {
+				amps = Math.min((int) (allowedPower / 240 / 3), MAX_AMPS);
+			} else {
+				amps = Math.min((int) (allowedPower / 240), MAX_AMPS);
+			}
+			return switchOn(phases, amps);
+		}
 		return switchOn(phases, MAX_AMPS);
 	}
 

@@ -114,7 +114,7 @@ slots:
                           actionCommandAlt: OFF
                           actionItem: ="evcr_charger_"+props.chargerNumber+"_TIMER_1phase_switch"
                           item: ="evcr_charger_"+props.chargerNumber+"_TIMER_1phase_switch"
-                          title: Timer power with 1 phase only                      
+                          title: Timer power with 1 phase only
                       - component: oh-input-item
                         config:
                           inputmode: text
@@ -240,6 +240,30 @@ slots:
                         config:
                           item: evcr_export_power
                           title: Exported power
+          - component: oh-list-item
+            config:
+              icon: =(items["evcr_grid_max_power"].state !== "NULL" && items["evcr_grid_max_power"].state !== '-')? "f7:checkmark_alt_circle":"f7:circle"
+              title: ="Max grid draw"+( (items["evcr_grid_max_power"].state !== "NULL" && items["evcr_grid_max_power"].state !== '-')? " (" + (items["evcr_grid_max_power"].state) + " W)":"")
+            slots:
+              accordion:
+                - component: oh-list-card
+                  config:
+                    accordionList: false
+                    mediaList: false
+                    simpleList: false
+                  slots:
+                    default:
+                      - component: oh-label-item
+                        config:
+                          item: evcr_grid_max_power
+                          title: Max grid draw (W)
+                      - component: oh-input-item
+                        config:
+                          inputmode: text
+                          item: evcr_grid_max_power
+                          sendButton: true
+                          title: Set max grid draw (W)
+                          type: text
           - component: oh-list-item
             config:
               icon: =((items["evcr_charger_"+props.chargerNumber+"_active_rule"].state) ==
