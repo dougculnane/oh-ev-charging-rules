@@ -148,7 +148,7 @@ public abstract class Charger {
 			Date now = new Date();
 			Date timerStart = getTimerStart();
 			Date timerFinish = getTimerFinish();
-			if (timerStart != null && timerFinish != null && now.after(timerStart) && now.before(timerFinish)) {
+			if (timerStart != null && timerFinish != null && isInsideTimerWindow(now, timerStart, timerFinish)) {
 				setActiveRule(RULE_NAME.TIMER);
 			    fastChargingActivated = true;
 			} else if (getActiveRule() == RULE_NAME.TIMER) {
@@ -274,6 +274,30 @@ public abstract class Charger {
 		return null;
 	}
 
+	/**
+	 * Checks if now is inside a daily timer window defined by start and finish
+	 * times of day, anchored to the day of now. A window that crosses midnight
+	 * (finish before start) extends into the next day, and is also checked for
+	 * the previous day so the early morning part of the window works.
+	 */
+	static boolean isInsideTimerWindow(Date now, Date start, Date finish) {
+		if (finish.before(start)) {
+			finish = addDays(finish, 1);
+		}
+		if (now.after(start) && now.before(finish)) {
+			return true;
+		}
+		// Check the previous day's window (catches windows active before today's start).
+		return now.after(addDays(start, -1)) && now.before(addDays(finish, -1));
+	}
+	
+	private static Date addDays(Date date, int days) {
+		Calendar cal = Calendar.getInstance();
+		cal.setTime(date);
+		cal.add(Calendar.DAY_OF_MONTH, days);
+		return cal.getTime();
+	}
+	
 	private Date getTimerFinish() {
 		JRuleStringItem item = getTimerFinishItem();
 		if (item != null && item.getState() != null) {
