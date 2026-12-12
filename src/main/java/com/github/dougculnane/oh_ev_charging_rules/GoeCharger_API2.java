@@ -25,7 +25,8 @@ public class GoeCharger_API2 extends Charger {
 	@Override
 	protected boolean activateFastCharging() {
 	    int phases = 3;
-	    if (RULE_NAME.TIMER.equals(getActiveRule()) && isTimer1PhaseOnly()) {
+	    if ((RULE_NAME.TIMER.equals(getActiveRule()) && isTimer1PhaseOnly())
+	            || (RULE_NAME.USE_EXPORT.equals(getActiveRule()) && isExport1PhaseOnly())) {
 	        phases = 1;
 	    }
 		// Limit charging power so the grid draw stays under the configured maximum.
