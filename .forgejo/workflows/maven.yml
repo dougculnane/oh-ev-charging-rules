@@ -30,6 +30,19 @@ jobs:
         java -version
         mvn -version
 
+    - name: Trust Forgejo TLS certificate for Java
+      run: |
+        mkdir -p /tmp/certs
+        echo | openssl s_client -connect forgejo.culnane.net:443 -servername forgejo.culnane.net -showcerts 2>/dev/null \
+          | awk '/-----BEGIN CERTIFICATE-----/{n++} n{print > sprintf("/tmp/certs/cert%d.pem", n)}'
+        i=0
+        for f in /tmp/certs/cert*.pem; do
+          [ -e "$f" ] || continue
+          i=$((i+1))
+          keytool -importcert -noprompt -alias "forgejo-$i" -file "$f" -cacerts -storepass changeit
+        done
+        test "$i" -gt 0
+
     - name: Configure Maven settings for Forgejo package registry
       run: |
         mkdir -p ~/.m2
