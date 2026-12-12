@@ -41,9 +41,9 @@ public class GoeCharger_API2 extends Charger {
 			}
 			int amps;
 			if (phases == 3) {
-				amps = (int) (allowedPower / 240 / 3);
+				amps = Math.min((int) (allowedPower / 240 / 3), MAX_AMPS);
 			} else {
-				amps = (int) (allowedPower / 240);
+				amps = Math.min((int) (allowedPower / 240), MAX_AMPS);
 			}
 			return switchOn(phases, amps);
 		}
