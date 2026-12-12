@@ -14,7 +14,7 @@ on:
 
 jobs:
   build:
-    runs-on: builder 
+    runs-on: ubuntu-latest
 
     steps:
 
