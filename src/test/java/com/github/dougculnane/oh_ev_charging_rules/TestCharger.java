@@ -3,6 +3,7 @@ package com.github.dougculnane.oh_ev_charging_rules;
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.Calendar;
+import java.util.Date;
 
 import org.junit.jupiter.api.Test;
 import org.junit.runner.RunWith;
@@ -336,6 +337,39 @@ class TestCharger {
 		charger.handlePolling();
 		assertFast(charger);
 		assertEquals(RULE_NAME.TIMER, charger.getActiveRule());
+	}
+	
+	@Test
+	void testTimerOvernightWindow() {
+		// A window defined on a single day (00:00 of dayStart).
+		Calendar day = Calendar.getInstance();
+		day.set(Calendar.HOUR_OF_DAY, 0);
+		day.set(Calendar.MINUTE, 0);
+		day.set(Calendar.SECOND, 0);
+		day.set(Calendar.MILLISECOND, 0);
+		Date dayStart = day.getTime();
+		// Overnight window: 22:00 to 02:00 the next day.
+		Date start22 = addHours(dayStart, 22);
+		Date finish02 = addHours(dayStart, 2);
+		// Same day window: 10:00 to 14:00.
+		Date start10 = addHours(dayStart, 10);
+		Date finish14 = addHours(dayStart, 14);
+		// Overnight window must be active after start...
+		assertTrue(Charger.isInsideTimerWindow(addHours(dayStart, 23), start22, finish02));
+		// ...and after midnight until finish.
+		assertTrue(Charger.isInsideTimerWindow(addHours(dayStart, 1), start22, finish02));
+		// Not active in the middle of the day.
+		assertFalse(Charger.isInsideTimerWindow(addHours(dayStart, 12), start22, finish02));
+		// Same day windows must still work.
+		assertTrue(Charger.isInsideTimerWindow(addHours(dayStart, 12), start10, finish14));
+		assertFalse(Charger.isInsideTimerWindow(addHours(dayStart, 16), start10, finish14));
+	}
+	
+	private Date addHours(Date base, int hours) {
+		Calendar cal = Calendar.getInstance();
+		cal.setTime(base);
+		cal.add(Calendar.HOUR_OF_DAY, hours);
+		return cal.getTime();
 	}
 	
 	@Test
