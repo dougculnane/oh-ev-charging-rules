@@ -25,8 +25,9 @@ public class GoeCharger_API2 extends Charger {
 	@Override
 	protected boolean activateFastCharging() {
 	    int phases = 3;
-	    if ((RULE_NAME.TIMER.equals(getActiveRule()) && isTimer1PhaseOnly())
-	            || (RULE_NAME.USE_EXPORT.equals(getActiveRule()) && isExport1PhaseOnly())) {
+	    if (getMode() == MODE_VALUE.RULES 
+	            && ((RULE_NAME.TIMER.equals(getActiveRule()) && isTimer1PhaseOnly()) 
+	            || (RULE_NAME.USE_EXPORT.equals(getActiveRule()) && isExport1PhaseOnly()))) {
 	        phases = 1;
 	    }
 		// Limit charging power so the grid draw stays under the configured maximum.
@@ -130,7 +131,7 @@ public class GoeCharger_API2 extends Charger {
 		if (amps > MAX_AMPS) {
 			amps = MAX_AMPS;
 		}
-		return setAmps(amps) | setPhases(phases);
+		return setPhases(phases) | setAmps(amps);
 	}
 	
 	private Double getMinimPhase1Power() {
