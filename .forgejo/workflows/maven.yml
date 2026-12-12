@@ -14,7 +14,7 @@ on:
 
 jobs:
   build:
-    runs-on: forgejo-runner
+    runs-on: runner
 
     steps:
     - name: Install JDK and Maven
