@@ -242,6 +242,34 @@ slots:
                           title: Exported power
           - component: oh-list-item
             config:
+              icon: =((items["evcr_grid_max_power"].state !== "NULL" && items["evcr_grid_max_power"].state
+                !== '-')? "f7:checkmark_alt_circle":"f7:circle"
+              title: ="Max grid
+                draw"+(((items["evcr_grid_max_power"].state !== "NULL" && items["evcr_grid_max_power"].state
+                !== '-')? " (" + (items["evcr_grid_max_power"].state)
+                + " W)":"")
+            slots:
+              accordion:
+                - component: oh-list-card
+                  config:
+                    accordionList: false
+                    mediaList: false
+                    simpleList: false
+                  slots:
+                    default:
+                      - component: oh-label-item
+                        config:
+                          item: evcr_grid_max_power
+                          title: Max grid draw (W)
+                      - component: oh-input-item
+                        config:
+                          inputmode: text
+                          item: evcr_grid_max_power
+                          sendButton: true
+                          title: Set max grid draw (W)
+                          type: text
+          - component: oh-list-item
+            config:
               icon: =((items["evcr_charger_"+props.chargerNumber+"_active_rule"].state) ==
                 "TARGET")?"f7:arrow_right_circle_fill":((items["evcr_charger_"+props.chargerNumber+"_TARGET_switch"].state)
                 == "ON")?"f7:checkmark_alt_circle":"f7:circle"
