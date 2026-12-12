@@ -41,7 +41,7 @@ Tested implementations of Chargers and PRs are welcome.
 
 ## Release Notes
 
-### Version 1.1.5
+### Version 1.1.5-SNAPSHOT
 
  * Max Grid Draw item.
  * Fix overnigt timer charging.
