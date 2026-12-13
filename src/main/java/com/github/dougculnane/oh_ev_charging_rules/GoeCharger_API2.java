@@ -34,7 +34,7 @@ public class GoeCharger_API2 extends Charger {
 		Double maxGridPower = getMaxGridPower();
 		if (maxGridPower != null && getMode() == MODE_VALUE.RULES) {
 			// Exported power offsets the grid draw.
-			double allowedPower = maxGridPower + getExportPower();
+			double allowedPower = maxGridPower + getExportPower() + getChargingPower();
 			if (allowedPower <= getMinimPhase1Power()) {
 				return switchOff();
 			}
