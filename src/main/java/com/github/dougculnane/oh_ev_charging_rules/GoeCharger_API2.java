@@ -32,22 +32,29 @@ public class GoeCharger_API2 extends Charger {
 	    }
 		// Limit charging power so the grid draw stays under the configured maximum.
 		Double maxGridPower = getMaxGridPower();
-		if (maxGridPower != null && getMode() == MODE_VALUE.RULES) {
-			// Exported power offsets the grid draw.
-			double allowedPower = maxGridPower + getExportPower() + getChargingPower();
-			if (allowedPower <= getMinimPhase1Power()) {
-				return switchOff();
-			}
-			if (phases == 3 && allowedPower <= getMinimPhase3Power()) {
-				phases = 1;
-			}
-			int amps;
-			if (phases == 3) {
-				amps = Math.min((int) (allowedPower / 240 / 3), MAX_AMPS);
-			} else {
-				amps = Math.min((int) (allowedPower / 240), MAX_AMPS);
-			}
-			return switchOn(phases, amps);
+		if (maxGridPower != null 
+		        && getMode() == MODE_VALUE.RULES) {
+		    // is the charger ready?
+		    Double chargeingPower = getChargingPower();
+	        Double exportPower = getExportPower();
+    	    if (chargeingPower != null 
+    	            && exportPower != null) {
+    			// Exported power offsets the grid draw.
+    			double allowedPower = maxGridPower + exportPower + chargeingPower;
+    			if (allowedPower <= getMinimPhase1Power()) {
+    				return switchOff();
+    			}
+    			if (phases == 3 && allowedPower <= getMinimPhase3Power()) {
+    				phases = 1;
+    			}
+    			int amps;
+    			if (phases == 3) {
+    				amps = (int) (allowedPower / 240 / 3);
+    			} else {
+    				amps = (int) (allowedPower / 240);
+    			}
+    			return switchOn(phases, amps);
+	        }
 		}
 		return switchOn(phases, MAX_AMPS);
 	}

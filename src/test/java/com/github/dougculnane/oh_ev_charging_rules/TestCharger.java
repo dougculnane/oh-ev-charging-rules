@@ -357,6 +357,7 @@ class TestCharger {
 		// Limit below 3 phase minimum (5760W) but above 1 phase minimum (1440W).
 		charger.getChargingPowerItem().sendCommand(0);
 		charger.getMaxGridPowerItem().sendCommand(3000);
+		charger.getExportPowerItem().sendCommand(0);
 		charger.handlePolling();
 		assertTrue(charger.isOn());
 		assertEquals(1, charger.getPhases());

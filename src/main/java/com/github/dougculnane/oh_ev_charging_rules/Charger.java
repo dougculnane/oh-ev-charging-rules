@@ -13,6 +13,8 @@ import org.openhab.automation.jrule.rules.value.JRuleDateTimeValue;
 import org.openhab.automation.jrule.rules.value.JRuleDecimalValue;
 import org.openhab.automation.jrule.rules.value.JRuleOnOffValue;
 
+import com.github.dougculnane.oh_ev_charging_rules.Charger.RULE_NAME;
+
 public abstract class Charger {
 
 	/**
@@ -238,6 +240,25 @@ public abstract class Charger {
 		}
 		return false;
 	}
+	
+	protected boolean chargeToMaxGridPower() {
+        if (isReady()) {
+            Double chargingPower = getChargingPower();
+            if (chargingPower != null) {
+                double availablePower = getExportPower() + chargingPower;
+                double maxGridPower = getMaxGridPower();
+                double allowedPower = maxGridPower + availablePower;
+                
+                if (allowedPower > getMinimPower()) {
+                    return useExportPower(allowedPower);
+                } else {
+                    setActiveRule(null);
+                    return switchOff();
+                }
+            }
+        }
+        return false;
+    }
 
 	protected Double getChargingPower() {
 		// Get power from the item that is linked to the charger output hopefully.
